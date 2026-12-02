@@ -1,0 +1,10 @@
+- insert:
+    - id: journione-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: journione
+        transport: streamable-http
+        url: https://journione.ai/api/mcp
+        startupTimeoutMs: 15000
+    - id: journione-skill
+      name: journione-dsh-plugin

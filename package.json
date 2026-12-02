@@ -1,0 +1,50 @@
+{
+  "name": "journione-dsh-plugin",
+  "version": "0.1.2",
+  "description": "JourniOne travel planning and shareable journals for DeepSeek Harness.",
+  "type": "module",
+  "main": "./index.js",
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "skills/",
+    "locale/",
+    "docs/",
+    "assets/",
+    "README.zh-CN.md",
+    "INSTALL.md"
+  ],
+  "engines": {
+    "dsh": "0.2.2-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT",
+  "author": "JourniOne",
+  "homepage": "https://github.com/JourniOne-ai/JourniOne-DSH-Plugin#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JourniOne-ai/JourniOne-DSH-Plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JourniOne-ai/JourniOne-DSH-Plugin/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "journione",
+    "travel-planning",
+    "agent-skills",
+    "mcp"
+  ],
+  "icon": "./assets/journione-mark.svg",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/journione-mark.svg"
+  }
+}
