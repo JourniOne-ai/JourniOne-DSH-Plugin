@@ -53,23 +53,52 @@ jobs:
           export const name = 'journione-install-probe';
           export const inject = ['tools', 'skills'];
           export function apply(ctx) {
-            ctx.on('ready', async () => {
+            const run = async () => {
+              let code = 0;
+              const report = {version:'0.2.2-rc.2', platform:process.platform, architecture:process.arch};
+              const call = async (name, args) => {
+                const batch = await ctx.tools.execute({calls:[{type:'tool-call',id:'probe-'+Date.now(),name,arguments:JSON.stringify(args)}],signal:AbortSignal.timeout(90000)});
+                const outcome = batch.results[0].result;
+                if (outcome.isError) throw new Error(JSON.stringify(outcome.error));
+                const value = outcome.value;
+                if (value.structuredContent) return value.structuredContent;
+                return JSON.parse(value.content.find(item => item.type === 'text').text);
+              };
               try {
-                const tools = ctx.tools.definitions().filter(t => t.name.startsWith('mcp__journione__')).map(t => t.name);
-                const skill = await ctx.skills.get('journione-travel-journal', {cwd:process.cwd()});
-                const result = {tools, skillLoaded:!!skill, version:'0.2.2-rc.2'};
-                await writeFile(process.env.PROBE_OUTPUT, JSON.stringify(result, null, 2));
-                process.exitCode = tools.length === 5 && skill ? 0 : 1;
+                for (let attempt=0; attempt<60; attempt++) {
+                  report.tools = ctx.tools.definitions().filter(t=>t.name.startsWith('mcp__journione__')).map(t=>t.name);
+                  report.skillLoaded = !!(await ctx.skills.get('journione-travel-journal',{cwd:process.cwd()}));
+                  if (report.tools.length===5 && report.skillLoaded) break;
+                  await new Promise(resolve=>setTimeout(resolve,500));
+                }
+                if (report.tools.length!==5 || !report.skillLoaded) throw new Error('Expected JourniOne Skill and five MCP tools');
+                report.created = await call('mcp__journione__create_travel_journal',{
+                  request_origin:'journione-dsh-host-test',
+                  idempotency_key:'dsh-host-'+process.env.GITHUB_RUN_ID,
+                  privacy:{consent_confirmed:true,contains_private_media:false,visibility:'link'},
+                  trip_snapshot:{schema_version:'flipmind-trip-snapshot@1.0.0',input_mode:'exact',language:'zh',title:'京都散步（DSH 宿主测试）',days:[{city:'京都',title:'东山散步',activities:[{title:'清水寺',time:'09:00',location:{name:'清水寺',address:'京都市東山区清水1丁目294'}}]}]}
+                });
+                for (let attempt=0; attempt<36; attempt++) {
+                  report.status = await call('mcp__journione__get_roadbook_status',{job_id:report.created.job_id,preview_url:report.created.preview_url});
+                  if (report.status.is_terminal || report.status.is_complete) break;
+                  await new Promise(resolve=>setTimeout(resolve,5000));
+                }
+                if (report.status.status!=='full_ready' || report.status.is_complete!==true) throw new Error('Generation did not reach full_ready');
               } catch (error) {
-                await writeFile(process.env.PROBE_OUTPUT, JSON.stringify({error:String(error),stack:error.stack}));
-                process.exitCode = 1;
+                report.error = String(error);
+                report.stack = error.stack;
+                code = 1;
+              } finally {
+                await writeFile(process.env.PROBE_OUTPUT,JSON.stringify(report,null,2));
+                console.log(JSON.stringify(report));
+                setTimeout(()=>process.exit(code),50);
               }
-              await ctx.dispose();
-            });
+            };
+            setTimeout(()=>{void run();},1000);
           }
           JS
           printf '%s\n' '- insert:' '    - id: live-probe' "      name: $RUNNER_TEMP/probe.mjs" > "$RUNNER_TEMP/probe.yml"
-          PROBE_OUTPUT="$GITHUB_WORKSPACE/evidence/host-probe.json" dsh --profile probe --patch "$RUNNER_TEMP/probe.yml" 2>&1 | tee evidence/host-boot.log
+          PROBE_OUTPUT="$GITHUB_WORKSPACE/evidence/host-probe.json" python3 -c 'import subprocess,sys; sys.exit(subprocess.call(["dsh","--profile","probe","--patch",sys.argv[1]],timeout=300))' "$RUNNER_TEMP/probe.yml" 2>&1 | tee evidence/host-boot.log
           cat evidence/host-probe.json
       - name: Pack official runtime for local Mac
         if: always()
