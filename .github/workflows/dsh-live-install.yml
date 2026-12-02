@@ -3,11 +3,18 @@ on:
   push:
     branches: [test/dsh-live-install]
   workflow_dispatch:
+concurrency:
+  group: dsh-live-install
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  macos:
-    runs-on: macos-15
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +31,7 @@ jobs:
           echo "$RUNNER_TEMP/dsh-runtime/node_modules/.bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/dsh-runtime/node_modules/.bin/dsh" --version | tee evidence/dsh-version.txt
       - name: Reproduce GitHub installation
+        continue-on-error: true
         env:
           DSH_HOME: ${{ runner.temp }}/dsh-home-github
         run: |
@@ -73,6 +81,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dsh-live-macos
+          name: dsh-live-${{ matrix.runner }}
           path: evidence
           retention-days: 3
