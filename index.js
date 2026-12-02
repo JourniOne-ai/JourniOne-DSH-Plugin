@@ -1,14 +1,14 @@
-import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const name = 'journione-skill';
 export const inject = ['skills'];
 
-export async function apply(ctx) {
+export function apply(ctx) {
   const skillName = 'journione-travel-journal';
   const directory = new URL(`./skills/${skillName}/`, import.meta.url);
   const file = new URL('SKILL.md', directory);
-  const markdown = await readFile(file, 'utf8');
+  const markdown = readFileSync(file, 'utf8');
   const document = markdown.match(/^---\r?\nname: ([^\r\n]+)\r?\ndescription: ([^\r\n]+)\r?\n---\r?\n([\s\S]+)$/);
   if (!document || document[1] !== skillName) {
     throw new Error(`Invalid bundled skill: ${skillName}`);

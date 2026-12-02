@@ -44,7 +44,7 @@ Before sharing, remove personal details, photos, or document content you do not 
 
 ## Install
 
-Requires Node.js 24.9+ and DeepSeek Harness 0.2.2-rc.1, the current compatibility target.
+Requires Node.js 24.9+ and DeepSeek Harness 0.2.2-rc.1 or 0.2.2-rc.2.
 
 ```sh
 dsh plugin --profile web add github:JourniOne-ai/JourniOne-DSH-Plugin
@@ -57,7 +57,7 @@ Configure a model in DSH, then describe your trip naturally or invoke `/journion
 
 ## Compatibility and validation
 
-Bundle version 0.1.2. Local package installation, resource resolution, and Skill registration checks passed. DSH 0.2.2-rc.1 runtime handshake and end-to-end conversation acceptance are pending.
+Bundle version 0.1.3 admits DSH 0.2.2-rc.1 and 0.2.2-rc.2. Local package, SemVer, resource resolution and synchronous Skill registration checks passed. The supplied Windows test report confirms 0.1.1 installation and five-tool discovery on rc.1. The updated rc.2 host and conversation-to-journal acceptance remain pending. See [Compatibility checks](docs/COMPATIBILITY.md).
 
 ## Credits
 

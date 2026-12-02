@@ -5,6 +5,5 @@
         serverName: journione
         transport: streamable-http
         url: https://journione.ai/api/mcp
-        startupTimeoutMs: 15000
     - id: journione-skill
       name: journione-dsh-plugin

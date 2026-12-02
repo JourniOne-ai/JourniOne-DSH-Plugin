@@ -1,6 +1,6 @@
 # Install JourniOne for DeepSeek Harness
 
-Requires Node.js 24.9+ and DSH 0.2.2-rc.1. Configure a model through DSH Settings.
+Requires Node.js 24.9+ and DSH 0.2.2-rc.1 or 0.2.2-rc.2. Configure a model through DSH Settings.
 
 ## GitHub installation
 
@@ -14,7 +14,7 @@ The repository contains ready-to-load JavaScript. It has no package build step.
 For a local tarball, extract the ZIP and run the following from its directory.
 
 ```sh
-dsh plugin --profile web add "$PWD/journione-dsh-plugin-0.1.2.tgz"
+dsh plugin --profile web add "$PWD/journione-dsh-plugin-0.1.3.tgz"
 dsh --profile web
 ```
 
@@ -38,6 +38,6 @@ The generated page provides the Journal and Map views. Model setup and tool perm
 
 ## Compatibility
 
-Version 0.1.2 targets DSH 0.2.2-rc.1. Package integrity, offline installation and a simulated Skill registration are checked locally. Acceptance inside the target DSH host is pending.
+Version 0.1.3 admits DSH 0.2.2-rc.1 and 0.2.2-rc.2. Package integrity, offline installation, SemVer admission and synchronous Skill registration are checked locally. Updated rc.2 host and conversation-to-journal acceptance remain pending. See [Compatibility checks](docs/COMPATIBILITY.md).
 
 If DSH reports an incompatible version, check `dsh --version` against the target above and retain the error for compatibility testing.

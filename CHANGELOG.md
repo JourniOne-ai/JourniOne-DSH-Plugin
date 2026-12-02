@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 · 2026-12-02
+
+- Admit DSH 0.2.2-rc.1 and 0.2.2-rc.2 explicitly.
+- Use shared MCP configuration fields across both targets.
+- Register the bundled Skill synchronously during plugin activation.
+- Record source comparisons, supplied Windows test results, and pending host acceptance.
+
 ## 0.1.2 · 2026-12-02
 
 - Prepare the standalone GitHub bundle and GitHub installation instructions.

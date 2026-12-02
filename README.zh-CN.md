@@ -44,7 +44,7 @@
 
 ## 安装
 
-需要 Node.js 24.9+ 和 DeepSeek Harness 0.2.2-rc.1，该版本为当前兼容性目标。
+需要 Node.js 24.9+ 和 DeepSeek Harness 0.2.2-rc.1 或 0.2.2-rc.2。
 
 ```sh
 dsh plugin --profile web add github:JourniOne-ai/JourniOne-DSH-Plugin
@@ -57,7 +57,7 @@ dsh --profile web
 
 ## 兼容性与验证
 
-插件版本 0.1.2。本地安装、引用资源和 Skill 注册校验已通过，DSH 0.2.2-rc.1 宿主握手与对话流程验收待完成。
+插件版本 0.1.3，允许 DSH 0.2.2-rc.1 与 0.2.2-rc.2。本地安装包、版本范围、资源引用和同步 Skill 注册校验通过。用户提供的 Windows 测试记录确认旧版 0.1.1 在 rc.1 上可安装并发现五个工具，新版 rc.2 宿主与对话生成路书验收仍待完成。详见 [兼容性检查](docs/COMPATIBILITY.md)。
 
 ## 素材来源
 
