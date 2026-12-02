@@ -1,6 +1,6 @@
 # Install JourniOne for DeepSeek Harness
 
-Requires Node.js 24.9+ and DSH 0.2.2-rc.1 or 0.2.2-rc.2. Configure a model through DSH Settings.
+Requires Node.js 24.9+ and DSH 0.2.2 series (from 0.2.2-rc.1; recommended: 0.2.2-rc.5). Configure a model through DSH Settings.
 
 ## GitHub installation
 
@@ -14,7 +14,7 @@ The repository contains ready-to-load JavaScript. It has no package build step.
 For a local tarball, extract the ZIP and run the following from its directory.
 
 ```sh
-dsh plugin --profile web add "$PWD/journione-dsh-plugin-0.1.3.tgz"
+dsh plugin --profile web add "$PWD/journione-dsh-plugin-0.1.4.tgz"
 dsh --profile web
 ```
 
@@ -38,6 +38,9 @@ The generated page provides the Journal and Map views. Model setup and tool perm
 
 ## Compatibility
 
-Version 0.1.3 admits DSH 0.2.2-rc.1 and 0.2.2-rc.2. Package integrity, offline installation, SemVer admission and synchronous Skill registration are checked locally. Updated rc.2 host and conversation-to-journal acceptance remain pending. See [Compatibility checks](docs/COMPATIBILITY.md).
+Version 0.1.4 admits `>=0.2.2-rc.1 <0.2.3-0`. DSH rc.2 and rc.5 passed GitHub/tarball installation, Skill loading, five-tool discovery and code-driven journal creation/status checks on Windows, macOS and Linux. Natural-language conversation and the user's Desktop UI require separate acceptance. Other admitted versions have not each been tested. See [Compatibility checks](docs/COMPATIBILITY.md).
 
 If DSH reports an incompatible version, check `dsh --version` against the target above and retain the error for compatibility testing.
+
+
+When updating an existing installation, run the GitHub `add` command again in the same profile, then restart DSH. In Desktop, select the same repository URL and retry/update the installation in the Desktop profile. GitHub installs can be pinned to `github:JourniOne-ai/JourniOne-DSH-Plugin#<commit-sha>` for reproducibility.

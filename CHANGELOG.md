@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 · 2026-12-02
+
+- Admit the 0.2.2 release line from rc.1 with `>=0.2.2-rc.1 <0.2.3-0`, including rc.5.
+- Validate rc.5 GitHub and tarball installation, Skill loading, five MCP tools and actual journal creation/status on Windows, macOS and Linux.
+- Replace stale rc.2 acceptance text with recorded rc.2/rc.5 results and explicit test limits.
+- Add a manually runnable three-platform rc.5 validation workflow.
+
 ## 0.1.3 · 2026-12-02
 
 - Admit DSH 0.2.2-rc.1 and 0.2.2-rc.2 explicitly.

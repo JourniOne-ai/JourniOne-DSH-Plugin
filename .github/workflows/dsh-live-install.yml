@@ -1,0 +1,108 @@
+name: DSH live installation check
+on:
+  workflow_dispatch:
+concurrency:
+  group: dsh-live-install
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-latest, ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install official DSH
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          uname -sm | tee evidence/platform.txt
+          npm view @deepseek-ai/dsh@0.2.2-rc.5 version engines --json | tee evidence/npm-version.json
+          npm install --prefix "$RUNNER_TEMP/dsh-runtime" @deepseek-ai/dsh@0.2.2-rc.5 pnpm@10.20.0 2>&1 | tee evidence/runtime-install.log
+          echo "$RUNNER_TEMP/dsh-runtime/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/dsh-runtime/node_modules/.bin/dsh" --version | tee evidence/dsh-version.txt
+      - name: Reproduce GitHub installation
+        env:
+          DSH_HOME: ${{ runner.temp }}/dsh-home-github
+        run: |
+          set -euo pipefail
+          git ls-remote https://github.com/JourniOne-ai/JourniOne-DSH-Plugin HEAD | tee evidence/git-head.txt
+          dsh --profile web --dump-config > evidence/github-before.yml
+          dsh plugin --profile web add github:JourniOne-ai/JourniOne-DSH-Plugin 2>&1 | tee evidence/github-install.log
+          dsh --profile web --dump-config > evidence/github-after.yml
+      - name: Install local tarball and boot actual host
+        env:
+          DSH_HOME: ${{ runner.temp }}/dsh-home-local
+        run: |
+          set -euo pipefail
+          package_file=$(npm pack --ignore-scripts --silent)
+          dsh plugin --profile probe add "$GITHUB_WORKSPACE/$package_file" 2>&1 | tee evidence/tarball-install.log
+          dsh --profile probe --dump-config > evidence/local-config.yml
+          cat > "$RUNNER_TEMP/probe.mjs" <<'JS'
+          import {writeFile} from 'node:fs/promises';
+          export const name = 'journione-install-probe';
+          export const inject = ['tools', 'skills'];
+          export function apply(ctx) {
+            const run = async () => {
+              let code = 0;
+              const report = {version:'0.2.2-rc.5', platform:process.platform, architecture:process.arch};
+              const call = async (name, args) => {
+                const batch = await ctx.tools.execute({calls:[{type:'tool-call',id:'probe-'+Date.now(),name,arguments:JSON.stringify(args)}],signal:AbortSignal.timeout(90000)});
+                const outcome = batch.results[0].result;
+                if (outcome.isError) throw new Error(JSON.stringify(outcome.error));
+                const value = outcome.value;
+                if (value.structuredContent) return value.structuredContent;
+                return JSON.parse(value.content.find(item => item.type === 'text').text);
+              };
+              try {
+                for (let attempt=0; attempt<60; attempt++) {
+                  report.tools = ctx.tools.definitions().filter(t=>t.name.startsWith('mcp__journione__')).map(t=>t.name);
+                  report.skillLoaded = !!(await ctx.skills.get('journione-travel-journal',{cwd:process.cwd()}));
+                  if (report.tools.length===5 && report.skillLoaded) break;
+                  await new Promise(resolve=>setTimeout(resolve,500));
+                }
+                if (report.tools.length!==5 || !report.skillLoaded) throw new Error('Expected JourniOne Skill and five MCP tools');
+                report.created = await call('mcp__journione__create_travel_journal',{
+                  request_origin:'journione-dsh-host-test',
+                  idempotency_key:'dsh-host-'+process.env.GITHUB_RUN_ID,
+                  privacy:{consent_confirmed:true,contains_private_media:false,visibility:'link'},
+                  trip_snapshot:{schema_version:'flipmind-trip-snapshot@1.0.0',input_mode:'exact',language:'zh',title:'京都散步（DSH 宿主测试）',days:[{city:'京都',title:'东山散步',activities:[{title:'清水寺',time:'09:00',location:{name:'清水寺',address:'京都市東山区清水1丁目294'}}]}]}
+                });
+                for (let attempt=0; attempt<36; attempt++) {
+                  report.status = await call('mcp__journione__get_roadbook_status',{job_id:report.created.job_id,preview_url:report.created.preview_url});
+                  if (report.status.is_terminal || report.status.is_complete) break;
+                  await new Promise(resolve=>setTimeout(resolve,5000));
+                }
+                if (report.status.status!=='full_ready' || report.status.is_complete!==true) throw new Error('Generation did not reach full_ready');
+              } catch (error) {
+                report.error = String(error);
+                report.stack = error.stack;
+                code = 1;
+              } finally {
+                await writeFile(process.env.PROBE_OUTPUT,JSON.stringify(report,null,2));
+                console.log(JSON.stringify(report));
+                setTimeout(()=>process.exit(code),50);
+              }
+            };
+            setTimeout(()=>{void run();},1000);
+          }
+          JS
+          printf '%s\n' '- insert:' '    - id: live-probe' "      name: $RUNNER_TEMP/probe.mjs" > "$RUNNER_TEMP/probe.yml"
+          PROBE_OUTPUT="$GITHUB_WORKSPACE/evidence/host-probe.json" python3 -c 'import subprocess,sys; sys.exit(subprocess.call(["node",sys.argv[1],"--profile","probe","--patch",sys.argv[2]],timeout=300))' "$RUNNER_TEMP/dsh-runtime/node_modules/@deepseek-ai/dsh/lib/bin.js" "$RUNNER_TEMP/probe.yml" 2>&1 | tee evidence/host-boot.log
+          cat evidence/host-probe.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dsh-live-${{ matrix.runner }}
+          path: evidence
+          retention-days: 3
