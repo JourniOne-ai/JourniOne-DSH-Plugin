@@ -12,6 +12,8 @@ jobs:
     env:
       DSH_RUNTIME: /tmp/journione-discovery-runtime
       DSH_HOME: /tmp/journione-discovery-home
+      # Local presence fixture: no model request is made by these page checks.
+      DEEPSEEK_API_KEY: discovery-placeholder-no-model-requests
     steps:
       - uses: actions/checkout@v4
         with:
