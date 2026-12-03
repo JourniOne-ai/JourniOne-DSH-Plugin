@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      DSH_RUNTIME: ${{ runner.temp }}/dsh-runtime
-      DSH_HOME: ${{ runner.temp }}/dsh-discovery-home
+      DSH_RUNTIME: /tmp/journione-discovery-runtime
+      DSH_HOME: /tmp/journione-discovery-home
     steps:
       - uses: actions/checkout@v4
         with:
