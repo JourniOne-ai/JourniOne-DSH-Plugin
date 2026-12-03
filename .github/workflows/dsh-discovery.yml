@@ -1,0 +1,62 @@
+name: DSH discovery check
+on:
+  push:
+    branches: [test/dsh-discovery]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DSH_RUNTIME: /tmp/journione-discovery-runtime
+      DSH_HOME: /tmp/journione-discovery-home
+      # Local presence fixture: no model request is made by these page checks.
+      DEEPSEEK_API_KEY: discovery-placeholder-no-model-requests
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check generated index and install official host
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 scripts/build-discovery.py --check --preview evidence/discovery-preview.html
+          npm install --prefix "$DSH_RUNTIME" @deepseek-ai/dsh@0.2.2-rc.5 pnpm@10.20.0 playwright@1.56.1
+          echo "$DSH_RUNTIME/node_modules/.bin" >> "$GITHUB_PATH"
+          "$DSH_RUNTIME/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Boot DSH and verify published discovery content
+        run: |
+          set -euo pipefail
+          export INDEX_URL="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/index.json"
+          export PROBE_OUTPUT="$GITHUB_WORKSPACE/evidence/discovery-host.json"
+          dsh --profile discovery --from-default-profile web --dump-config > evidence/base-config.yml
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root=Path(os.environ['GITHUB_WORKSPACE'])
+          patch='- insert:\n    - id: plugin-market\n      name: "@deepseek-ai/dsh-plugin-market"\n      config:\n        indexes: ["'+os.environ['INDEX_URL']+'"]\n    - id: ui-plugin-market\n      name: "@deepseek-ai/dsh-client-ui-plugin-market"\n    - id: discovery-probe\n      name: "'+str(root/'scripts/check-discovery-host.mjs')+'"\n'
+          Path(os.environ['RUNNER_TEMP'],'discovery.yml').write_text(patch)
+          PY
+          node "$DSH_RUNTIME/node_modules/@deepseek-ai/dsh/lib/bin.js" --profile discovery --patch "$RUNNER_TEMP/discovery.yml" --no-open > evidence/host.log 2>&1 &
+          dsh_probe_pid=$!
+          trap 'kill "$dsh_probe_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 120); do
+            if test -f evidence/discovery-host.json; then break; fi
+            if ! kill -0 "$dsh_probe_pid" 2>/dev/null; then cat evidence/host.log; exit 1; fi
+            sleep 1
+          done
+          cat evidence/discovery-host.json
+          node scripts/check-discovery-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dsh-discovery-evidence
+          path: |
+            evidence
+            !evidence/host.log
+          retention-days: 7

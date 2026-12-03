@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "title": {
+    "en": "JourniOne plugins",
+    "zh": "JourniOne 旅行插件"
+  },
+  "description": {
+    "en": "JourniOne's publisher-maintained travel plugin index for DSH.",
+    "zh": "JourniOne 自行维护的 DSH 旅行插件索引。"
+  },
+  "metadata": {
+    "categories": {
+      "travel": {
+        "title": {
+          "en": "Travel",
+          "zh": "旅行"
+        }
+      }
+    },
+    "labels": {
+      "mcp": {
+        "title": {
+          "en": "MCP",
+          "zh": "MCP"
+        }
+      },
+      "journal": {
+        "title": {
+          "en": "Travel Journal",
+          "zh": "旅行路书"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "journione-dsh-plugin",
+      "title": {
+        "en": "JourniOne travel planner",
+        "zh": "JourniOne 旅行规划助手"
+      },
+      "description": {
+        "en": "Plan daily routes, compare hotel and flight quotes, and create shareable travel journals.",
+        "zh": "从旅行灵感与逐日路线，到带地图、可分享的 Travel Journal，按需查询酒店与航班。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE3OCIgdmlld0JveD0iMCAwIDE1MCAxNzgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0xMzEuNTk4IDMzLjIwMDJWMTA5QzEzMS41OTggMTIyLjUgMTIyLjUgMTQ1IDEwMy45OTggMTU1LjNDODUuNDk2OSAxNjUuNiA2NS4zOTg0IDE3MSA2NS4zOTg0IDE3MUgxMjYuOTk4QzEzNi44OTggMTcxIDE0Ni41OTggMTY1LjEgMTQ2LjU5OCAxNTEuOFY0Ny4zMDAyQzE0Ni41OTggMzkuNTAwMiAxNDAuMjk4IDMzLjIwMDIgMTMyLjU5OCAzMy4yMDAySDEzMS41OThaIiBmaWxsPSIjOUI3NjUxIi8+CjxwYXRoIGQ9Ik0yOSAxNzEuNUw2MC42MDMgMTYzLjZDNzIuNTAzIDE2MC40IDY1IDE2MCA2MC42MDMgMTYzLjZDNTQuOTAzIDE2MCA0NS42MDMgMTUzLjQgNDQuNDAzIDE0OS43QzQyLjIwMyAxNDMuNCA1Mi4wMDMgMTQwIDU2LjYwMyAxMzguM0M2OS42MDMgMTMzLjYgODQuNjAzIDEzMC41IDg1LjcwMyAxMjIuNkM4Ni4zMDMgMTE3LjcgODEuODAzIDExNC41IDc3LjQwMyAxMTIuNkM3NC40MDMgMTExLjYgNzIuODAzIDEwOS4xIDcyLjgwMyAxMDUuOUw3Mi43MDMgNDUuN0M3Mi43MDMgNDQuNCA3MS45MDMgNDMuNiA3MS4wMDMgNDMuNkM2OS40MDMgNDMuNCA2OC4zMDMgNDMuNSA2Ny43MDMgNDRDNjIuMDAzIDQ3LjYgNTUuNjAzIDUyLjUgNDQuMzAzIDU3LjlDNDIuMjAzIDU4LjYgNDIuMTAzIDYzLjYgNDQuNjAzIDYzLjJMNTAuNzAzIDYyLjZDNTMuODAzIDYyLjIgNTUuMjAzIDY0LjIgNTUuMzAzIDY3VjEwNUM1NS4zMDMgMTEyLjIgNTEuMzAzIDExMi40IDQ1LjgwMyAxMTIuOUM0My45MDMgMTEzIDQzLjgwMyAxMTYuOCA0NS45MDMgMTE2LjhDNTEuNDAzIDExNi44IDY0LjAwMyAxMTcuMyA2NC4xMDMgMTIxLjZDNjQuNDAzIDEyNS45IDU0LjcwMyAxMjcuNiA0NC42MDMgMTMwLjZDMzYuNDAzIDEzMi42IDE2LjgwMyAxMzcuOSAxNi42MDMgMTUwLjJDMTYuNTAzIDE1Ni43IDIxLjMgMTY0IDI5IDE3MS41TDE4LjEwMyAxNzMuOFoiIGZpbGw9IiNGNEVBREUiLz4KPHBhdGggZD0iTTExNSA0LjIwMDIyTDEzLjUgMzMuNDAwMkM5IDM0LjUwMDIgMy41IDM5LjMwMDIgMy41IDQ2LjQwMDJWMTYxLjJDMy41IDE2OS40IDguNyAxNzQgMTcuMSAxNzMuOUwyOS4zIDE3MS41QzIzLjcgMTY1LjkgMTYuNSAxNTguMSAxNi41IDE1MC43QzE2LjYgMTM4LjMgMzYuMSAxMzQuMSA0NS42IDEzMS42QzU3LjkgMTI4LjMgNjQuMyAxMjYuNSA2NC4xIDEyMi40QzYzLjkgMTE4LjMgNTMuNSAxMTYuOCA0NS42IDExNi43QzQ0LjMgMTE2LjcgNDMuNyAxMTMgNDUuNyAxMTIuOEM1MC40IDExMi40IDU1LjQgMTExLjkgNTUuNCAxMDUuMkw1NS4zIDY3LjAwMDJDNTUuMyA2My42MDAyIDUzLjQgNjIuMjAwMiA1MC42IDYyLjYwMDJMNDQuNCA2My4yMDAyQzQxLjkgNjMuMjAwMiA0Mi4yIDU4LjcwMDIgNDMuOCA1OC4wMDAyQzUyLjQgNTQuNzAwMiA2NCA0Ni43MDAyIDY3LjYgNDQuMTAwMkM2OCA0My43MDAyIDY5LjUgNDMuNTAwMiA3MSA0My43MDAyQzcyLjMgNDMuODAwMiA3My4xIDQ1LjAwMDIgNzMuMSA0Ni4zMDAyVjEwNS43QzczLjIgMTA5LjUgNzUuMSAxMTEuOSA3Ny45IDExMi44Qzc5LjQgMTEzLjQgODYgMTE1LjggODUuOCAxMjEuOUM4NC42IDEyOS4zIDcwLjkgMTMyLjYgNTcuMiAxMzcuNUM1My4zIDEzOSA0NS45IDE0MS42IDQ0LjYgMTQ1LjhDNDMuOCAxNDguMyA0NS4xIDE1MSA0Ni43IDE1Mi42QzQ5LjEgMTU1LjQgNTYuMiAxNjAuNiA2MC42IDE2My42QzczLjEgMTYwLjkgMTIzLjMgMTU0IDEyMy41IDk5LjcwMDJWMTAuOTAwMkMxMjMuMiA2LjQwMDIyIDEyMC42IDMuMDAwMjIgMTE1IDQuMjAwMjJaIiBmaWxsPSIjMkMyQTI1Ii8+Cjwvc3ZnPgo=",
+      "author": "JourniOne",
+      "homepage": "https://github.com/JourniOne-ai/JourniOne-DSH-Plugin#readme",
+      "repository": {
+        "url": "https://github.com/JourniOne-ai/JourniOne-DSH-Plugin"
+      },
+      "metadata": {
+        "category": "travel",
+        "labels": [
+          "mcp",
+          "journal"
+        ],
+        "keywords": [
+          "dsh-plugin",
+          "deepseek-harness",
+          "journione",
+          "travel-planning",
+          "agent-skills",
+          "mcp",
+          "旅行",
+          "路书",
+          "酒店",
+          "航班",
+          "map",
+          "itinerary"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.4",
+          "publishTimestamp": 1796206999,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/JourniOne-ai/JourniOne-DSH-Plugin",
+            "commit": "3d3c81307cc5ae02a7f7a7651cf7aab80311fa44"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.2.3-0"
+          }
+        }
+      ]
+    }
+  ]
+}
