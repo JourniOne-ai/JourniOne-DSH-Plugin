@@ -32,8 +32,8 @@ try {
     return images.length===5 && images.every(image=>image.complete && image.naturalWidth>0);
   }, null, {timeout:60000});
   await page.screenshot({path:'evidence/discovery-detail.png',fullPage:true});
-  await page.getByRole('button',{name:/^Install$/}).first().click();
-  await page.getByText(report.commit,{exact:false}).first().waitFor({timeout:15000});
+  await page.getByRole('button',{name:'Install JourniOne travel planner',exact:true}).click();
+  await page.getByRole('dialog').getByText(report.commit,{exact:true}).waitFor({timeout:15000});
   await page.screenshot({path:'evidence/discovery-confirmation.png',fullPage:true});
   // Stop at confirmation: this page test never confirms installation.
   report.browser = {success:true,images:5,confirmationCommit:report.commit,consoleErrors};
