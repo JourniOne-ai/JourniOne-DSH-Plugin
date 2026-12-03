@@ -54,5 +54,7 @@ jobs:
         if: always()
         with:
           name: dsh-discovery-evidence
-          path: evidence
+          path: |
+            evidence
+            !evidence/host.log
           retention-days: 7
