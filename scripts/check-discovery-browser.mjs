@@ -12,12 +12,16 @@ const page = await browser.newPage({viewport:{width:1440,height:1080},locale:'en
 const consoleErrors=[];
 page.on('pageerror', error=>consoleErrors.push(String(error)));
 try {
-  await page.goto('http://127.0.0.1:3080', {waitUntil:'domcontentloaded'});
+  const hostLog = (await readFile('evidence/host.log','utf8')).replace(/\u001b\[[0-9;]*m/g,'');
+  const urls = hostLog.match(/http:\/\/127\.0\.0\.1:3080[^\s<>]*/g) || [];
+  const launchUrl = urls.find(url=>url.includes('?') || url.includes('#'));
+  assert.ok(launchUrl, 'Expected DSH to print an authenticated local launch URL');
+  await page.goto(launchUrl, {waitUntil:'domcontentloaded'});
   await page.getByRole('button',{name:/^Plugins$/}).first().click({timeout:60000});
   await page.getByRole('tab',{name:/^Discover$/}).click({timeout:30000});
-  await page.getByText(/JourniOne/).first().waitFor({timeout:30000});
-  await page.screenshot({path:'evidence/discovery-list.png',fullPage:true});
   const title = page.getByText('JourniOne travel planner',{exact:true});
+  await title.first().waitFor({timeout:30000});
+  await page.screenshot({path:'evidence/discovery-list.png',fullPage:true});
   await title.first().click();
   await page.getByText('From an idea to a plan you can follow',{exact:true}).waitFor({timeout:60000});
   await page.waitForFunction(()=>{
